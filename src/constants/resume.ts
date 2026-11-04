@@ -90,7 +90,7 @@ const workExperiences: WorkExperience[] = [
     startDate: "SEP 2025",
     current: true,
     achievements: [
-      "Founded TrailDa and lead product direction and technical development for an operational intelligence platform aimed at agricultural production networks.",
+      "Founded and lead product direction, technical design and requirements for TrailDa, a unified operational-intelligence platform for businesses and organisations.",
       "Designed the platform data architecture, not yet built: ingestion of operational records, quality checks, analytics and forecasting, with model-assisted interpretation as the last layer rather than the first.",
       "Worked through the operational problems the platform is meant to solve with people who run production networks, and wrote those up as requirements for a pilot.",
     ],
