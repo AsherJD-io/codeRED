@@ -353,6 +353,10 @@
 .thero__label {
   color: #67cbe7;
   flex-shrink: 0;
+  /* The label is padded to a fixed column with spaces. Under flex layout those
+     trailing spaces would be trimmed, so github (exactly six characters) would
+     collide with its value. pre keeps the padding intact. */
+  white-space: pre;
 }
 
 .thero__value {
