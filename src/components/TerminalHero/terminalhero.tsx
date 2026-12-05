@@ -259,10 +259,10 @@ export default function TerminalHero() {
                 <p className="thero__row" key={i}>
                   {row.label ? (
                     <span className="thero__label">
-                      {row.label.padEnd(6, " ")}
+                      {row.label.padEnd(7, " ")}
                     </span>
                   ) : (
-                    <span className="thero__label">{" ".repeat(6)}</span>
+                    <span className="thero__label">{" ".repeat(7)}</span>
                   )}
                   {row.values.map((value, j) => (
                     <span className="thero__value" key={j}>
