@@ -54,12 +54,13 @@ const WELCOME = "# welcome to my space...";
  *
  * All of it is queried live from the GitHub account (gh api), not copied from
  * the README render and not guessed:
- *   - repositories owned: 16
- *   - pull requests authored: 26
- *   - stars received: 15
- *   - languages: every language GitHub reports across the account's own
+ *   - repositories owned: 9 (public only, so the count matches what a visitor
+ *     sees on the account; private repositories are deliberately excluded)
+ *   - pull requests authored: 51
+ *   - stars received: 16
+ *   - languages: every language GitHub reports across the account's own public
  *     repositories, ordered by the account's byte share (TypeScript, Python,
- *     CSS, JavaScript, Shell, SCSS, HTML), the first five
+ *     SCSS, CSS, JavaScript, Shell, HTML), the first five
  *     on one row and the rest on the next.
  *
  * The fetch output comes first, then the welcome note closes it. None of it
@@ -69,17 +70,17 @@ const WELCOME = "# welcome to my space...";
 type Row = { label?: string; values: string[] };
 
 const ROWS: Row[] = [
-  { label: "github", values: ["16 repos"] },
-  { label: "", values: ["26 PRs", "15 stars"] },
+  { label: "github", values: ["9 repos"] },
+  { label: "", values: ["51 PRs", "16 stars"] },
   {
     label: "langs",
     values: [
       "TypeScript",
       "Python",
+      "SCSS",
       "CSS",
       "JavaScript",
       "Shell",
-      "SCSS",
       "HTML",
     ],
   },
