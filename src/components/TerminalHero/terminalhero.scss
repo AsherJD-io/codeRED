@@ -495,9 +495,7 @@
     /*
       No negative margin. The previous -28px pulled the display up into the
       header row, so the terminal's title bar sat under the logo and the menu
-      button. At 0 the display starts at y=38, exactly the header's bottom edge,
-      so the terminal clears it.
-      Spacing only: no image dimension is touched.
+      button.
     */
     margin-top: 0;
   }
@@ -527,6 +525,12 @@
     flex-direction: column;
     justify-content: flex-start;
     flex: 0 0 auto;
+    /* Ten px of clearance between the header row and the display, so the title
+       bar clears the brand mark and the menu button instead of sitting flush
+       against them. Kept on the box, not on the terminal inside it, so the box
+       height the portrait is measured against does not change and the frame's
+       rendered size stays the same. */
+    margin-top: 10px;
   }
 
   .thero__face {

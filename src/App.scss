@@ -608,13 +608,18 @@ body {
   animation: intro-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 5.35s both;
 }
 
-/* Hold: stage offset right to centre the mark. Then slide into the lockup. */
+/* Hold: stage offset right so the mark alone is centred during the hold. Then slide into the lockup. */
 @keyframes intro-hold {
   0%,
   69% {
-    transform: translateX(
-      calc((var(--word-w) + var(--gap) - var(--mark-w)) / 2)
-    );
+    /*
+      Centre the mark inside the stage. The stage is wider than the mark by the
+      wordmark's width plus the gap, so only that excess is offset: the mark's
+      own half-width must not be subtracted, or it sits half its width short of
+      centre for the whole five-second hold. Settle on the mark's centre and
+      the lockup's right edge in one number.
+    */
+    transform: translateX(calc((var(--word-w) + var(--gap)) / 2));
   }
   76%,
   100% {
