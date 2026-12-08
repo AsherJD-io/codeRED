@@ -32,7 +32,7 @@ export default function Resume(props: ResumeProps) {
 
           <div className="buttons">
             <a
-              href="https://drive.google.com/file/d/1dJoSM0Dksn_k4PwfquTXXvDvndGEYCeC/view?usp=sharing"
+              href="https://drive.google.com/file/d/1twipwdF-2aPsi5wRFOusS-G4QjrRAxHV/view?usp=sharing"
               target="_blank"
               rel="noopener noreferrer"
             >

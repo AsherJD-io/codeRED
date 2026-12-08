@@ -15,7 +15,11 @@ import "./blogscout.scss";
    panel. One column on mobile.
    ========================================================================== */
 
-/** How many articles the grid shows before the "view all" link. */
+/**
+ * How many articles the grid shows before the "view all" link. The three newest
+ * featured posts, newest first — so the slot fills with the most recent of the
+ * chosen posts rather than whichever was listed first.
+ */
 const GRID_COUNT = 3;
 
 export default function BlogScout() {

@@ -96,16 +96,32 @@ const workExperiences: WorkExperience[] = [
     ],
   },
   {
+    company: "Clickworker, Remote",
+    role: "AI Data Collection & Annotation Contributor",
+    startDate: "FEB 2024",
+    endDate: "SEP 2024",
+    achievements: [
+      "Reviewed task-provided fitness videos and instructions to understand each movement, the required recording procedure and the annotation criteria.",
+      "Physically reproduced prescribed exercises in suitable fitness clothing and recorded original video samples in response to the reference clips.",
+      "Annotated submitted footage by identifying and classifying the exercise or movement demonstrated, applying activity-specific labels.",
+      "Identified the intended target or purpose of each exercise, connecting the observed movement to the activity objective represented in the AI training dataset.",
+    ],
+  },
+  {
     company: "Banksome Group, Lagos, Nigeria",
     role: "Facility Executive Officer",
     startDate: "2023",
     achievements: [
-      "Ran day-to-day facility operations across building systems, stepping in as acting Facility Manager when required.",
-      "Kept critical infrastructure within regulatory compliance and maintained uptime, with no reportable safety incidents.",
-      "Worked through workflow bottlenecks and service turnaround data to bring response times down.",
-      "Set up structured issue tracking and feedback analysis, which cut repeat facility complaints.",
+      "Led a 12-person support team responsible for day-to-day facility operations and service delivery across energy-dependent residential and commercial properties.",
+      "Handled management-level facility responsibilities, including periods acting as Facility Manager, coordinating personnel, service priorities and operational follow-through.",
+      "Oversaw power and supporting building infrastructure where continuity of service was critical to the operation of the facilities.",
+      "Coordinated preventive maintenance activities and the response to facility issues, following work through with internal staff, vendors and contractors.",
+      "Managed vendor and contractor coordination, checked service delivery and followed up outstanding maintenance and operational issues.",
+      "Maintained operational, compliance and audit records and monitored facility requirements; the role recorded no reportable safety incidents.",
+      "Reviewed service turnaround and workflow information to identify delays, then improved issue tracking and feedback handling around the findings.",
     ],
   },
+
   {
     company: "Caspian Pacific Group | Lagos, Nigeria",
     role: "Engineer & Technical Support",
@@ -117,6 +133,17 @@ const workExperiences: WorkExperience[] = [
       "Wrote and maintained technical documentation, engineering reports and drawings, validating project data at source.",
       "Worked on the smart metering deployment in Lekki (Alfa Bay), including integration and validation.",
       "Assisted software automation and system integration for the group’s tax and audit arm, RFR Professionals International Group.",
+    ],
+  },
+  {
+    company: "RFR Professionals International Group, Lagos, Nigeria",
+    role: "Audit Associate & Technology Support",
+    startDate: "NOV 2021",
+    endDate: "NOV 2022",
+    achievements: [
+      "Supported tax and audit engagements by reviewing client documents, reports and financial information for accuracy, completeness and readiness for review.",
+      "Supported automation, integration and backend maintenance of internal accounting, audit and web systems, coordinating requests and following issues through to resolution.",
+      "Worked with CaseWare Working Papers and CaseWare Cloud in audit and financial-reporting support, and delivered a one-month internal training programme to accounting staff after completing CaseWare training.",
     ],
   },
   {

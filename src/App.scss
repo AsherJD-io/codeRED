@@ -541,8 +541,9 @@ body {
    ========================================================================== */
 
 /*
-   The loading intro. The codeRED mark appears and drifts gently from side to
-   side while it pulses, then the main page is revealed. The animation is
+   The loading intro. The codeRED mark pulses and drifts, dead centre, for
+   five seconds. It then slides into the horizontal lockup and the ASHER
+   wordmark wipes in from beside it with a clear gap. The animation is
    finite so the intro always finishes and cannot trap the visitor.
 */
 .intro {
@@ -555,17 +556,69 @@ body {
   background-color: var(--bg);
 }
 
-.intro__logo {
-  display: block;
-  width: clamp(140px, 22vw, 220px);
-  height: auto;
+
+
+
+.intro {
+  /* Lockup parts, shared by the geometry and the animation. */
+  --mark-w: clamp(56px, 5vw, 80px);
+  --word-w: clamp(120px, 11.5vw, 200px);
+  --gap: clamp(10px, 1.2vw, 18px);
+  /* Extra travel left once the wordmark is arriving. */
+  --shift: clamp(18px, 2.2vw, 32px);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .intro__logo {
-    animation:
-      intro-pulse 1.1s ease-in-out infinite,
-      intro-drift 1.5s ease-in-out infinite;
+.intro__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Fixed lockup width so the absolute wordmark cannot shrink it. */
+  width: calc(var(--mark-w) + var(--gap) + var(--word-w));
+  /* Offset right so the mark alone is centred during the hold. */
+  animation: intro-hold 7.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.intro__mark-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+
+.intro__mark {
+  display: block;
+  width: var(--mark-w);
+  height: auto;
+  /* Original behaviour: steady pulse with a gentle side to side drift. */
+  animation:
+    intro-pulse 1.1s ease-in-out infinite,
+    intro-drift 1.5s ease-in-out infinite;
+}
+
+.intro__word {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--mark-w) + var(--gap));
+  transform: translateY(-50%);
+  display: block;
+  width: var(--word-w);
+  height: auto;
+  aspect-ratio: 1327 / 287;
+  /* Closed until the wipe starts, so nothing flashes in with the icon. */
+  clip-path: inset(0 100% 0 0);
+  animation: intro-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 5.35s both;
+}
+
+/* Hold: stage offset right to centre the mark. Then slide into the lockup. */
+@keyframes intro-hold {
+  0%,
+  69% {
+    transform: translateX(
+      calc((var(--word-w) + var(--gap) - var(--mark-w)) / 2)
+    );
+  }
+  76%,
+  100% {
+    transform: translateX(calc(-1 * var(--shift)));
   }
 }
 
@@ -586,6 +639,33 @@ body {
   }
   50% {
     transform: translateX(8px);
+  }
+}
+
+/* The wipe starts at the wordmark's left edge and runs right. */
+@keyframes intro-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__mark,
+  .intro__mark-wrap,
+  .intro__word,
+  .intro__stage {
+    animation: none;
+  }
+
+  .intro__stage {
+    transform: translateX(calc(-1 * var(--shift)));
+  }
+
+  .intro__word {
+    clip-path: inset(0 0 0 0);
   }
 }
 

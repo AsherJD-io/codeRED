@@ -149,7 +149,7 @@ export default function Home() {
         </RevealHeading>
         <p className="home__section-lede reveal">
           My unscripted ripples and waves on systems, life in tech and
-          everything alike.
+          everything in between.
         </p>
         <BlogScout />
       </section>

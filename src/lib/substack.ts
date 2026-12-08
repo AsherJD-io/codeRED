@@ -26,12 +26,14 @@ export const SUBSTACK_PUBLICATION_URL = "https://23asher.substack.com/";
 export const SUBSTACK_PROFILE_URL = "https://substack.com/@23asher";
 
 /**
- * Posts that must always be shown, in this order. Everything else is discovered
- * from the feed and sorted newest first.
+ * Posts that are always shown. Display order follows publish date, newest
+ * first, so this is a preference rather than a layout. Everything else is
+ * discovered from the feed.
  */
 export const FEATURED_POST_URLS = [
   "https://23asher.substack.com/p/in-the-beninging",
   "https://23asher.substack.com/p/keeping-the-stone-rolling-down-the",
+  "https://23asher.substack.com/p/the-automation-trap",
 ] as const;
 
 export const FEED_TIMEOUT_MS = 8000;
@@ -199,6 +201,7 @@ const FEATURED_READ_MINUTES: Record<string, number> = {
   "https://23asher.substack.com/p/in-the-beninging": 2,
   "https://23asher.substack.com/p/keeping-the-stone-rolling-down-the": 3,
   "https://23asher.substack.com/p/54100-82100-what-changed-between": 5,
+  "https://23asher.substack.com/p/the-automation-trap": 5,
 };
 
 /**
@@ -249,6 +252,7 @@ export function parseSubstackFeed(xml: string): ParsedFeed {
       const description = stripHtml(readTag(item, "description"));
       const body = readTag(item, "content:encoded");
       const enclosure = readAttribute(item, "enclosure", "url");
+      const isUnsplash = /^https:\/\/images\.unsplash\.com\//i.test(enclosure);
 
       const parsedDate = pubDate ? new Date(pubDate) : null;
       const hasDate =
@@ -270,7 +274,7 @@ export function parseSubstackFeed(xml: string): ParsedFeed {
         displayDate: hasDate ? formatDisplayDate(parsedDate!) : "",
         readMinutes: estimateReadMinutes(body),
         excerpt,
-        image: isAllowedImageUrl(enclosure) ? enclosure : null,
+        image: isUnsplash || isAllowedImageUrl(enclosure) ? enclosure : null,
         featured: url
           ? (FEATURED_POST_URLS as readonly string[]).includes(url)
           : false,
@@ -298,14 +302,20 @@ export function parseSubstackFeed(xml: string): ParsedFeed {
  * order the caller happens to pass in.
  */
 export function orderPostsForDisplay(posts: SubstackPost[]): SubstackPost[] {
-  const featured = FEATURED_POST_URLS.map((url) =>
-    posts.find((post) => post.url === url),
-  ).filter((post): post is SubstackPost => Boolean(post));
+  const shown = new Set<string>(FEATURED_POST_URLS);
 
-  const featuredUrls = new Set<string>(FEATURED_POST_URLS);
-  const discovered = posts.filter((post) => !featuredUrls.has(post.url));
+  // Featured posts keep the front of the grid. Within that group the order is
+  // publish date, newest first, so a newer post slides ahead of an older one.
+  const featured = posts
+    .filter((post) => shown.has(post.url))
+    .sort((a, b) => {
+      if (a.date && b.date) return b.date.localeCompare(a.date);
+      if (a.date) return -1;
+      if (b.date) return 1;
+      return 0;
+    });
 
-  discovered.sort((a, b) => {
+  const discovered = posts.filter((post) => !shown.has(post.url)).sort((a, b) => {
     if (a.date && b.date) return b.date.localeCompare(a.date);
     if (a.date) return -1;
     if (b.date) return 1;

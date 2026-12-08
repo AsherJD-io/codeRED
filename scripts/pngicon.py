@@ -131,7 +131,13 @@ def to_rgba(width, height, channels, pixels):
 
 
 def ink_box(width, height, rgba, step=1):
-    """Bounding box of every pixel that is neither transparent nor near-white."""
+    """Bounding box of every pixel that is opaque, with a minimum opacity.
+
+    The supplied mark carries a faint ~23/255 alpha border around the real
+    artwork. If that counts as ink the crop is the full canvas and the mark
+    ends up edge-to-edge with no margin. Only strong, near-opaque ink is
+    treated as the mark.
+    """
     min_x, max_x, min_y, max_y = width, -1, height, -1
 
     for y in range(0, height, step):
@@ -139,7 +145,7 @@ def ink_box(width, height, rgba, step=1):
             i = (y * width + x) * 4
             alpha = rgba[i + 3]
             red, green, blue = rgba[i], rgba[i + 1], rgba[i + 2]
-            if alpha < 16 or (red > 244 and green > 244 and blue > 244):
+            if alpha < 128 or (red > 244 and green > 244 and blue > 244):
                 continue
             if x < min_x:
                 min_x = x
@@ -156,16 +162,25 @@ def ink_box(width, height, rgba, step=1):
     return min_x, min_y, max_x, max_y
 
 
-def resample(width, height, rgba, size):
-    """Area-average downscale into a square canvas, keeping aspect ratio."""
-    out = bytearray(size * size * 4)
-    scale_x = width / size
-    scale_y = height / size
+def resample(width, height, rgba, size, out_size=None):
+    """Area-average downscale into a square canvas, keeping aspect ratio.
 
-    for y in range(size):
+    Pass `out_size` as (w, h) to resize to non-square dimensions; otherwise
+    the target is `size` x `size`.
+    """
+    if out_size is None:
+        out_w = out_h = size
+    else:
+        out_w, out_h = out_size
+
+    out = bytearray(out_w * out_h * 4)
+    scale_x = width / out_w
+    scale_y = height / out_h
+
+    for y in range(out_h):
         y0 = int(y * scale_y)
         y1 = max(y0 + 1, int((y + 1) * scale_y))
-        for x in range(size):
+        for x in range(out_w):
             x0 = int(x * scale_x)
             x1 = max(x0 + 1, int((x + 1) * scale_x))
 
@@ -182,7 +197,7 @@ def resample(width, height, rgba, size):
             if count == 0:
                 continue
 
-            o = (y * size + x) * 4
+            o = (y * out_w + x) * 4
             # Premultiply by coverage so a partly covered pixel keeps its alpha.
             coverage = total_a / (count * 255)
             out[o] = int(total_r / count)
@@ -193,7 +208,17 @@ def resample(width, height, rgba, size):
     return out
 
 
-def prepare(src, out_path, size):
+def prepare(src, out_path, size, fill=0.84):
+    """Prepare a square favicon/app icon from the supplied mark.
+
+    Crop to the strong ink, scale that ink so its larger edge is `fill` of the
+    target, and centre it on a transparent square. Every output uses the same
+    rule, so the mark reads at the same size in a tab and on a home screen.
+
+    The earlier version scaled the crop before building the canvas and then
+    centred inside a canvas sized to the crop's bounding box, which made the
+    larger edge touch the edges (100% fill) on the tall mark.
+    """
     width, height, channels, pixels = read_png(src)
     rgba = to_rgba(width, height, channels, pixels)
 
@@ -205,32 +230,37 @@ def prepare(src, out_path, size):
     mark_w = max_x - min_x + 1
     mark_h = max_y - min_y + 1
 
-    # The supplied mark carries a wide white margin, which is what makes it
-    # read as small in a browser tab. Crop to the ink, then give the mark a
-    # deliberate margin so it fills the tab without touching its edges.
-    margin = int(round(max(mark_w, mark_h) * 0.16))
-    left = max(0, min_x - margin)
-    top = max(0, min_y - margin)
-    right = min(width, max_x + 1 + margin)
-    bottom = min(height, max_y + 1 + margin)
+    # Target size for the mark itself: its larger edge is `fill` of the output.
+    mark_out_h = max(1, int(round(size * fill)))
+    mark_out_w = max(1, int(round(mark_out_h * mark_w / mark_h)))
 
-    side = max(right - left, bottom - top)
-    canvas = bytearray(side * side * 4)
+    # Downscale the crop to the target mark size by area averaging.
+    crop = bytearray(mark_w * mark_h * 4)
+    for y in range(mark_h):
+        for x in range(mark_w):
+            i = ((min_y + y) * width + (min_x + x)) * 4
+            o = (y * mark_w + x) * 4
+            crop[o : o + 4] = rgba[i : i + 4]
 
-    for y in range(side):
-        for x in range(side):
-            sx = left + x
-            sy = top + y
-            if sx >= right or sy >= bottom:
-                continue
-            o = (y * side + x) * 4
-            i = (sy * width + sx) * 4
-            canvas[o : o + 4] = rgba[i : i + 4]
+    mark_rgba = resample(mark_w, mark_h, crop, 0, (mark_out_w, mark_out_h))
 
-    final = resample(side, side, canvas, size)
-    write_png(out_path, size, size, 4, final)
+    # Centre it on the output canvas.
+    out = bytearray(size * size * 4)
+    off_x = (size - mark_out_w) // 2
+    off_y = (size - mark_out_h) // 2
 
-    print(f"{out_path}: {size}x{size} from ink {mark_w}x{mark_h}")
+    for y in range(mark_out_h):
+        for x in range(mark_out_w):
+            src_i = (y * mark_out_w + x) * 4
+            dst_i = ((off_y + y) * size + (off_x + x)) * 4
+            out[dst_i : dst_i + 4] = mark_rgba[src_i : src_i + 4]
+
+    write_png(out_path, size, size, 4, out)
+
+    print(
+        f"{out_path}: {size}x{size} from ink {mark_w}x{mark_h} "
+        f"-> mark {mark_out_w}x{mark_out_h} fill {fill:.0%}"
+    )
 
 
 if __name__ == "__main__":

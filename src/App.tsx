@@ -12,6 +12,7 @@ import Writing from "./components/Writing/writing";
 import Contact from "./components/Contact/contact";
 import Error404 from "./components/Error/error404";
 import logo from "./assets/imgs/codered-logo.png";
+import asherWordmark from "./assets/imgs/asher-wordmark-white.png";
 
 /**
  * Wraps a route tree so any `.reveal` descendant fades in once it enters the
@@ -241,7 +242,7 @@ export default function App() {
       setIntro("revealed");
       return;
     }
-    const timer = setTimeout(() => setIntro("revealed"), 1500);
+    const timer = setTimeout(() => setIntro("revealed"), 7200);
     return () => clearTimeout(timer);
     // Run once, on mount only. The intro is the page's opening, not something
     // every re-render restarts.
@@ -277,7 +278,23 @@ export default function App() {
 
       {intro === "loading" ? (
         <div className="intro">
-          <img className="intro__logo loader" src={logo} alt="codeRED" />
+          <div className="intro__stage">
+            <div className="intro__mark-wrap">
+              <img
+                className="intro__mark"
+                src={logo}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+              />
+            </div>
+            <img
+              className="intro__word"
+              src={asherWordmark}
+              alt="Asher"
+              draggable={false}
+            />
+          </div>
         </div>
       ) : (
         <BrowserRouter>

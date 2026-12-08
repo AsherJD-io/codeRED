@@ -5,7 +5,7 @@ import "./experience.scss";
 
 /** The résumé on Drive, the same file the Resume route links to. */
 const RESUME_URL =
-  "https://drive.google.com/file/d/1dJoSM0Dksn_k4PwfquTXXvDvndGEYCeC/view?usp=sharing";
+  "https://drive.google.com/file/d/1twipwdF-2aPsi5wRFOusS-G4QjrRAxHV/view?usp=sharing";
 
 /* ==========================================================================
    Work-experience timeline.
